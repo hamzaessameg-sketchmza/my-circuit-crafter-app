@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, FormEvent } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import type { Sensor } from '@/lib/types';
 import {
   SidebarProvider,
@@ -8,7 +8,6 @@ import {
   SidebarHeader,
   SidebarContent,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarGroupContent,
   SidebarInset,
 } from '@/components/ui/sidebar';
@@ -39,6 +38,8 @@ interface ProjectIdea {
   title: string;
   description: string;
   steps: string[];
+  code: string;
+  imageHint: string;
 }
 
 export function ProjectExplorer() {
@@ -60,8 +61,7 @@ export function ProjectExplorer() {
     });
   };
 
-  const handleSearch = useCallback(async (e?: FormEvent) => {
-    e?.preventDefault();
+  const handleGenerateIdeas = useCallback(async () => {
     setIsLoading(true);
     setIdeas([]);
     
@@ -69,15 +69,11 @@ export function ProjectExplorer() {
       .filter(c => selectedComponents.has(c.id))
       .map(c => c.name);
 
-    if (searchTerm) {
-        componentNames.push(searchTerm);
-    }
-
     if (componentNames.length === 0) {
       toast({
         variant: 'destructive',
-        title: 'Select a component',
-        description: 'Please select at least one component or enter a search term.',
+        title: 'Select components',
+        description: 'Please select at least one component to generate ideas.',
       });
       setIsLoading(false);
       return;
@@ -103,17 +99,38 @@ export function ProjectExplorer() {
     } finally {
       setIsLoading(false);
     }
-  }, [searchTerm, selectedComponents, toast]);
+  }, [selectedComponents, toast]);
+
+  const filteredComponentPacks = useMemo(() => {
+    if (!searchTerm) {
+      return componentPacks;
+    }
+    return componentPacks.map(pack => ({
+      ...pack,
+      components: pack.components.filter(component =>
+        component.name.toLowerCase().includes(searchTerm.toLowerCase())
+      ),
+    })).filter(pack => pack.components.length > 0);
+  }, [searchTerm]);
 
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <h2 className="text-xl font-bold">Components</h2>
+          <h2 className="text-xl font-bold px-2 pt-2">Components</h2>
+           <div className="relative p-2">
+              <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+              placeholder="Filter components..."
+              className="pl-10"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              />
+          </div>
         </SidebarHeader>
         <SidebarContent>
           <Accordion type="multiple" defaultValue={['Easy', 'Medium']} className="w-full">
-            {componentPacks.map(pack => (
+            {filteredComponentPacks.map(pack => (
               <AccordionItem value={pack.title} key={pack.title}>
                 <AccordionTrigger>{pack.title}</AccordionTrigger>
                 <AccordionContent>
@@ -145,20 +162,12 @@ export function ProjectExplorer() {
       </Sidebar>
       <SidebarInset>
         <div className="p-4 sm:p-6 lg:p-8">
-          <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4 mb-6">
-            <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                placeholder="Search by component or project idea..."
-                className="pl-10"
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                />
-            </div>
-            <Button type="submit" disabled={isLoading} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+          <div className="flex flex-col md:flex-row gap-4 mb-6 items-center">
+            <p className="text-muted-foreground flex-1 text-sm">Select components from the sidebar, then click 'Generate Ideas' to get AI-powered project recipes.</p>
+            <Button onClick={handleGenerateIdeas} disabled={isLoading || selectedComponents.size === 0} className="bg-primary hover:bg-primary/90 text-primary-foreground">
               Generate Ideas
             </Button>
-          </form>
+          </div>
           <ProjectList ideas={ideas} isLoading={isLoading} />
         </div>
       </SidebarInset>
