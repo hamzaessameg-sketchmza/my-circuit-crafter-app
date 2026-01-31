@@ -45,6 +45,7 @@ interface ProjectIdea {
 export function ProjectExplorer() {
   const [selectedComponents, setSelectedComponents] = useState<Set<string>>(new Set());
   const [searchTerm, setSearchTerm] = useState('');
+  const [additionalComponents, setAdditionalComponents] = useState('');
   const [ideas, setIdeas] = useState<ProjectIdea[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -68,19 +69,23 @@ export function ProjectExplorer() {
     const componentNames = ALL_COMPONENTS
       .filter(c => selectedComponents.has(c.id))
       .map(c => c.name);
+      
+    const additionalNames = additionalComponents.split(',').map(s => s.trim()).filter(Boolean);
 
-    if (componentNames.length === 0) {
+    const allComponentNames = [...new Set([...componentNames, ...additionalNames])];
+
+    if (allComponentNames.length === 0) {
       toast({
         variant: 'destructive',
-        title: 'Select components',
-        description: 'Please select at least one component to generate ideas.',
+        title: 'Select or add components',
+        description: 'Please select components from the list or add them in the input field to generate ideas.',
       });
       setIsLoading(false);
       return;
     }
 
     try {
-      const result = await getAiSuggestions({ components: componentNames });
+      const result = await getAiSuggestions({ components: allComponentNames });
       if (result.error) {
         throw new Error(result.error);
       }
@@ -99,7 +104,7 @@ export function ProjectExplorer() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedComponents, toast]);
+  }, [selectedComponents, additionalComponents, toast]);
 
   const filteredComponentPacks = useMemo(() => {
     if (!searchTerm) {
@@ -112,6 +117,8 @@ export function ProjectExplorer() {
       ),
     })).filter(pack => pack.components.length > 0);
   }, [searchTerm]);
+
+  const noComponentsSelected = selectedComponents.size === 0 && additionalComponents.trim() === '';
 
   return (
     <SidebarProvider>
@@ -162,12 +169,33 @@ export function ProjectExplorer() {
       </Sidebar>
       <SidebarInset>
         <div className="p-4 sm:p-6 lg:p-8">
-          <div className="flex flex-col md:flex-row gap-4 mb-6 items-center">
-            <p className="text-muted-foreground flex-1 text-sm">Select components from the sidebar, then click 'Generate Ideas' to get AI-powered project recipes.</p>
-            <Button onClick={handleGenerateIdeas} disabled={isLoading || selectedComponents.size === 0} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-              Generate Ideas
-            </Button>
-          </div>
+            <div className="mb-6 space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <Label htmlFor="additional-components" className="font-semibold">
+                        Combine with Other Components
+                        </Label>
+                        <Input
+                        id="additional-components"
+                        placeholder="e.g., Raspberry Pi, 8x8 LED Matrix"
+                        value={additionalComponents}
+                        onChange={(e) => setAdditionalComponents(e.target.value)}
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">
+                        Add components not in the list, separated by commas.
+                        </p>
+                    </div>
+                    <div className="flex items-end">
+                        <Button
+                        onClick={handleGenerateIdeas}
+                        disabled={isLoading || noComponentsSelected}
+                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                        >
+                        Generate Ideas
+                        </Button>
+                    </div>
+                </div>
+            </div>
           <ProjectList ideas={ideas} isLoading={isLoading} />
         </div>
       </SidebarInset>
