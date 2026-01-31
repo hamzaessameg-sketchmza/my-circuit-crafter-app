@@ -59,6 +59,30 @@
       "description": "Schematic for the social distancing detector.",
       "imageUrl": "https://images.unsplash.com/photo-1600080726065-cc806a0ef302?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjaXJjdWl0JTIwZGlhZ3JhbXxlbnwwfHx8fDE3Njk4NzYyMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "circuit diagram"
+    },
+    {
+      "id": "project-smart-trash",
+      "description": "A smart trash can that opens automatically.",
+      "imageUrl": "https://images.unsplash.com/photo-1599874198058-1979b3a7e584?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzbWFydCUyMHRyYXNoJTIwY2FufGVufDB8fHx8MTc3MDA1NTgwOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "smart trashcan"
+    },
+    {
+      "id": "schematic-smart-trash",
+      "description": "Schematic for the smart trash can.",
+      "imageUrl": "https://images.unsplash.com/photo-1687038367723-4494d8e420f0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjaXJjdWl0JTIwZGlhZ3JhbXxlbnwwfHx8fDE3Njk4NzYyMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "circuit diagram"
+    },
+    {
+      "id": "project-laser-security",
+      "description": "A laser tripwire security system.",
+      "imageUrl": "https://images.unsplash.com/photo-1544991829-933e14349138?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsYXNlciUyMHNlY3VyaXR5fGVufDB8fHx8MTc3MDA1NTg4Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "laser security"
+    },
+    {
+      "id": "schematic-laser-security",
+      "description": "Schematic for the laser security system.",
+      "imageUrl": "https://images.unsplash.com/photo-1627694743581-f31765d5c631?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjaXJjdWl0JTIwZGlhZ3JhbXxlbnwwfHx8fDE3Njk4NzYyMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "circuit diagram"
     }
   ]
 }
