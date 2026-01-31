@@ -22,11 +22,11 @@ export type SuggestProjectInput = z.infer<typeof SuggestProjectInputSchema>;
 const SuggestProjectOutputSchema = z.object({
   projectIdeas: z
     .array(
-      z
-        .string()
-        .describe(
-          'A project idea for the selected components.'
-        )
+      z.object({
+        title: z.string().describe('A creative and descriptive title for the project idea.'),
+        description: z.string().describe('A one-to-two sentence summary of the project.'),
+        steps: z.array(z.string()).describe('A list of high-level steps to build the project.'),
+      })
     )
     .describe('A list of novel project ideas that combine hardware and software, based on the selected components.'),
   error: z.string().optional().describe('An error message if the suggestion failed.'),
@@ -43,9 +43,9 @@ const suggestProjectPrompt = ai.definePrompt({
   output: {schema: SuggestProjectOutputSchema},
   prompt: `You are an expert in both electronics and software development, acting as a creative assistant for hobbyists.
 The user has provided a list of electronic components or a search query.
-Your task is to generate a list of 5 diverse and creative project ideas.
+Your task is to generate a list of 3 diverse and creative project ideas.
 Include a mix of both hardware-focused (electronic) and software-focused ideas where applicable.
-For each idea, provide a one-sentence description. Keep the ideas concise.
+For each idea, provide a title, a short description, and a list of high-level steps to guide the user.
 
 The user is interested in: {{components}}`,
 });
@@ -58,13 +58,25 @@ const suggestProjectFlow = ai.defineFlow(
   },
   async input => {
     if (!process.env.GEMINI_API_KEY && !process.env.GOOGLE_API_KEY) {
-      throw new Error('Your Gemini API key is missing. Please add GEMINI_API_KEY to your .env file.');
+      return { 
+        projectIdeas: [],
+        error: 'Your Gemini API key is missing. Please add GEMINI_API_KEY to your .env file.' 
+      };
     }
 
     if (!input.components || input.components.length === 0) {
         return { projectIdeas: [] };
     }
-    const {output} = await suggestProjectPrompt(input);
-    return output || { projectIdeas: [] };
+    
+    try {
+      const {output} = await suggestProjectPrompt(input);
+      return output || { projectIdeas: [] };
+    } catch (e: any) {
+      console.error("AI Suggestion Flow Error:", e.message);
+      return {
+        projectIdeas: [],
+        error: "The AI failed to generate suggestions. This might be due to a configuration issue or a problem with the AI model."
+      }
+    }
   }
 );

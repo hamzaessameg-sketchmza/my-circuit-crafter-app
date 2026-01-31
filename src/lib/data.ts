@@ -26,6 +26,12 @@ export const ALL_COMPONENTS: Sensor[] = [
     description: 'Senses the level of ambient light.',
     icon: 'Sun',
   },
+  {
+    id: 'potentiometer',
+    name: 'Potentiometer',
+    description: 'A variable resistor to control input levels.',
+    icon: 'SlidersHorizontal',
+  },
   // Medium
   {
     id: 'dht11',
@@ -57,6 +63,18 @@ export const ALL_COMPONENTS: Sensor[] = [
     description: 'Displays text and characters.',
     icon: 'Monitor',
   },
+  {
+    id: 'joystick-module',
+    name: 'Joystick Module',
+    description: 'A 2-axis joystick with a push button.',
+    icon: 'Gamepad2',
+  },
+  {
+    id: 'rfid-reader',
+    name: 'RFID Reader (MFRC522)',
+    description: 'Reads RFID cards and tags.',
+    icon: 'CreditCard',
+  },
   // Hard
   {
     id: 'ir-sensor',
@@ -75,9 +93,21 @@ export const ALL_COMPONENTS: Sensor[] = [
     name: 'IR Emitter',
     description: 'Emits infrared light, invisible to the human eye.',
     icon: 'Radio',
-  }
+  },
+  {
+    id: 'mq2-gas-sensor',
+    name: 'Gas Sensor (MQ-2)',
+    description: 'Detects smoke, LPG, and other combustible gases.',
+    icon: 'Wind',
+  },
+  {
+    id: 'gps-module',
+    name: 'GPS Module (NEO-6M)',
+    description: 'Provides geolocation data from satellites.',
+    icon: 'MapPin',
+  },
 ];
 
-export const EASY_COMPONENTS: Sensor[] = ALL_COMPONENTS.slice(0, 4);
-export const MEDIUM_COMPONENTS: Sensor[] = ALL_COMPONENTS.slice(4, 9);
-export const HARD_COMPONENTS: Sensor[] = ALL_COMPONENTS.slice(9, 12);
+export const EASY_COMPONENTS: Sensor[] = ALL_COMPONENTS.slice(0, 5);
+export const MEDIUM_COMPONENTS: Sensor[] = ALL_COMPONENTS.slice(5, 12);
+export const HARD_COMPONENTS: Sensor[] = ALL_COMPONENTS.slice(12, 17);

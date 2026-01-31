@@ -35,10 +35,16 @@ const componentPacks: ComponentPack[] = [
     { title: 'Hard', components: HARD_COMPONENTS },
 ];
 
+interface ProjectIdea {
+  title: string;
+  description: string;
+  steps: string[];
+}
+
 export function ProjectExplorer() {
   const [selectedComponents, setSelectedComponents] = useState<Set<string>>(new Set());
   const [searchTerm, setSearchTerm] = useState('');
-  const [ideas, setIdeas] = useState<string[]>([]);
+  const [ideas, setIdeas] = useState<ProjectIdea[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 

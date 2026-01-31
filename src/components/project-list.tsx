@@ -1,7 +1,19 @@
 import { Lightbulb, Sparkles } from 'lucide-react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+
+interface ProjectIdea {
+  title: string;
+  description: string;
+  steps: string[];
+}
 
 interface ProjectListProps {
-  ideas: string[];
+  ideas: ProjectIdea[];
   isLoading: boolean;
 }
 
@@ -32,11 +44,22 @@ export function ProjectList({ ideas, isLoading }: ProjectListProps) {
             <Sparkles className="text-accent"/>
             Project Ideas
         </h2>
-        <ul className="list-disc list-inside space-y-3 pl-4">
-            {ideas.map((idea, index) => (
-                <li key={index} className="text-foreground leading-relaxed">{idea}</li>
-            ))}
-        </ul>
+        <Accordion type="single" collapsible className="w-full">
+          {ideas.map((idea, index) => (
+            <AccordionItem value={`item-${index}`} key={index}>
+              <AccordionTrigger className="text-left">{idea.title}</AccordionTrigger>
+              <AccordionContent>
+                  <p className="mb-4 text-muted-foreground">{idea.description}</p>
+                  <h4 className="font-semibold mb-2 text-foreground">High-Level Steps:</h4>
+                  <ol className="list-decimal list-inside space-y-2 text-muted-foreground">
+                      {idea.steps.map((step, stepIndex) => (
+                          <li key={stepIndex}>{step}</li>
+                      ))}
+                  </ol>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
     </div>
   );
 }
