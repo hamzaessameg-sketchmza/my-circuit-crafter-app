@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'CircuitVerse',
-  description: 'Discover electronics projects with specific sensors and components.',
+  title: 'CircuitCrafter: Your Electronics Idea Generator',
+  description: 'Generate unique project ideas by selecting electronic components. Perfect for hobbyists and makers.',
 };
 
 export default function RootLayout({
