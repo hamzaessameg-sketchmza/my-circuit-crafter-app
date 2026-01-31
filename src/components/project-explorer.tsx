@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, useCallback } from 'react';
-import type { Sensor } from '@/lib/types';
+import { useState, useMemo } from 'react';
+import type { Sensor, Project } from '@/lib/types';
 import {
   SidebarProvider,
   Sidebar,
@@ -15,12 +15,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
 import { ProjectList } from '@/components/project-list';
-import { getAiSuggestions } from '@/lib/actions';
-import { useToast } from '@/hooks/use-toast';
+import { AiSuggester } from '@/components/ai-suggester';
 import { iconMap } from '@/lib/icons';
-import { EASY_COMPONENTS, MEDIUM_COMPONENTS, HARD_COMPONENTS, ALL_COMPONENTS } from '@/lib/data';
+import { EASY_COMPONENTS, MEDIUM_COMPONENTS, HARD_COMPONENTS } from '@/lib/data';
 import { Search } from 'lucide-react';
 
 interface ComponentPack {
@@ -34,21 +32,14 @@ const componentPacks: ComponentPack[] = [
     { title: 'Hard', components: HARD_COMPONENTS },
 ];
 
-interface ProjectIdea {
-  title: string;
-  description: string;
-  steps: string[];
-  code: string;
-  imageHint: string;
+interface ProjectExplorerProps {
+  sensors: Sensor[];
+  projects: Project[];
 }
 
-export function ProjectExplorer() {
+export function ProjectExplorer({ sensors, projects }: ProjectExplorerProps) {
   const [selectedComponents, setSelectedComponents] = useState<Set<string>>(new Set());
   const [searchTerm, setSearchTerm] = useState('');
-  const [additionalComponents, setAdditionalComponents] = useState('');
-  const [ideas, setIdeas] = useState<ProjectIdea[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
 
   const handleComponentChange = (componentId: string, checked: boolean) => {
     setSelectedComponents(prev => {
@@ -61,50 +52,29 @@ export function ProjectExplorer() {
       return newSet;
     });
   };
+  
+  const filteredProjects = useMemo(() => {
+    let filtered = projects;
 
-  const handleGenerateIdeas = useCallback(async () => {
-    setIsLoading(true);
-    setIdeas([]);
-    
-    const componentNames = ALL_COMPONENTS
-      .filter(c => selectedComponents.has(c.id))
-      .map(c => c.name);
-      
-    const additionalNames = additionalComponents.split(',').map(s => s.trim()).filter(Boolean);
-
-    const allComponentNames = [...new Set([...componentNames, ...additionalNames])];
-
-    if (allComponentNames.length === 0) {
-      toast({
-        variant: 'destructive',
-        title: 'Select or add components',
-        description: 'Please select components from the list or add them in the input field to generate ideas.',
-      });
-      setIsLoading(false);
-      return;
+    if (searchTerm) {
+      const lowercasedTerm = searchTerm.toLowerCase();
+      filtered = filtered.filter(p => 
+        p.title.toLowerCase().includes(lowercasedTerm) || 
+        p.description.toLowerCase().includes(lowercasedTerm)
+      );
     }
 
-    try {
-      const result = await getAiSuggestions({ components: allComponentNames });
-      if (result.error) {
-        throw new Error(result.error);
-      }
-      if (result.projectIdeas) {
-        setIdeas(result.projectIdeas);
-      } else {
-        throw new Error('Failed to get suggestions.');
-      }
-    } catch (error: any) {
-      console.error("AI Suggestion Error:", error.message);
-      toast({
-        variant: 'destructive',
-        title: 'An error occurred',
-        description: error.message || 'Could not fetch AI project suggestions. Please try again.',
-      });
-    } finally {
-      setIsLoading(false);
+    if (selectedComponents.size > 0) {
+      filtered = filtered.filter(p => 
+        Array.from(selectedComponents).every(c => p.components.includes(c))
+      );
     }
-  }, [selectedComponents, additionalComponents, toast]);
+
+    return filtered.sort((a, b) => {
+        const difficultyOrder = { 'Beginner': 1, 'Intermediate': 2, 'Advanced': 3 };
+        return difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty];
+    });
+  }, [searchTerm, selectedComponents, projects]);
 
   const filteredComponentPacks = useMemo(() => {
     if (!searchTerm) {
@@ -118,26 +88,22 @@ export function ProjectExplorer() {
     })).filter(pack => pack.components.length > 0);
   }, [searchTerm]);
 
-  const noComponentsSelected = selectedComponents.size === 0 && additionalComponents.trim() === '';
+  const selectedSensorNames = useMemo(() => {
+    return sensors
+        .filter(c => selectedComponents.has(c.id))
+        .map(c => c.name);
+  }, [selectedComponents, sensors]);
+
 
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
           <h2 className="text-xl font-bold px-2 pt-2">Components</h2>
-           <div className="relative p-2">
-              <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-              placeholder="Filter components..."
-              className="pl-10"
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              />
-          </div>
         </SidebarHeader>
         <SidebarContent>
           <Accordion type="multiple" defaultValue={['Easy', 'Medium']} className="w-full">
-            {filteredComponentPacks.map(pack => (
+            {componentPacks.map(pack => (
               <AccordionItem value={pack.title} key={pack.title}>
                 <AccordionTrigger>{pack.title}</AccordionTrigger>
                 <AccordionContent>
@@ -170,33 +136,24 @@ export function ProjectExplorer() {
       <SidebarInset>
         <div className="p-4 sm:p-6 lg:p-8">
             <div className="mb-6 space-y-4">
-                <div className="grid gap-4 md:grid-cols-2">
-                    <div>
-                        <Label htmlFor="additional-components" className="font-semibold">
-                        Combine with Other Components
-                        </Label>
+                <h1 className="text-3xl font-bold tracking-tight">Project Explorer</h1>
+                <p className="text-muted-foreground">
+                Filter projects by components on the left, or search by keyword. Use the AI Suggester to brainstorm new ideas!
+                </p>
+                <div className="flex flex-col md:flex-row gap-4">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                        id="additional-components"
-                        placeholder="e.g., Raspberry Pi, 8x8 LED Matrix"
-                        value={additionalComponents}
-                        onChange={(e) => setAdditionalComponents(e.target.value)}
+                        placeholder="Search projects by keyword..."
+                        className="pl-10"
+                        value={searchTerm}
+                        onChange={e => setSearchTerm(e.target.value)}
                         />
-                        <p className="text-xs text-muted-foreground mt-1">
-                        Add components not in the list, separated by commas.
-                        </p>
                     </div>
-                    <div className="flex items-end">
-                        <Button
-                        onClick={handleGenerateIdeas}
-                        disabled={isLoading || noComponentsSelected}
-                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-                        >
-                        Generate Ideas
-                        </Button>
-                    </div>
+                    <AiSuggester selectedSensors={selectedSensorNames} />
                 </div>
             </div>
-          <ProjectList ideas={ideas} isLoading={isLoading} />
+          <ProjectList projects={filteredProjects} />
         </div>
       </SidebarInset>
     </SidebarProvider>

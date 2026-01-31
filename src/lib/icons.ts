@@ -1,4 +1,4 @@
-import { Cpu, RadioTower, Thermometer, Waves, Monitor, Lightbulb, Move, Sun, Cog, Bell, Target, Radio, SlidersHorizontal, Gamepad2, CreditCard, Wind, MapPin, type LucideIcon } from 'lucide-react';
+import { Cpu, RadioTower, Thermometer, Waves, Monitor, Lightbulb, Move, Sun, Cog, Bell, Target, Radio, SlidersHorizontal, Gamepad2, CreditCard, Wind, MapPin, Power, Wifi, type LucideIcon } from 'lucide-react';
 
 export const iconMap: Record<string, LucideIcon> = {
   Cpu,
@@ -18,4 +18,6 @@ export const iconMap: Record<string, LucideIcon> = {
   CreditCard,
   Wind,
   MapPin,
+  Power,
+  Wifi,
 };

@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "project-plant-watering",
+      "description": "A project showing an automated plant watering system.",
+      "imageUrl": "https://images.unsplash.com/photo-1758524052320-cc60db187fe3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwbGFudCUyMHdhdGVyaW5nfGVufDB8fHx8MTc2OTkwMDAwNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "plant watering"
+    },
+    {
+      "id": "schematic-plant-watering",
+      "description": "Schematic for the plant watering system.",
+      "imageUrl": "https://images.unsplash.com/photo-1642060589615-c61b70f80aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjaXJjdWl0JTIwZGlhZ3JhbXxlbnwwfHx8fDE3Njk4NzYyMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "circuit diagram"
+    },
+    {
+      "id": "project-obstacle-robot",
+      "description": "A small robot avoiding obstacles.",
+      "imageUrl": "https://images.unsplash.com/photo-1603354351149-e97b9124020d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzbWFsbCUyMHJvYm90fGVufDB8fHx8MTc2OTkwMDAwNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "small robot"
+    },
+    {
+      "id": "schematic-obstacle-robot",
+      "description": "Schematic for the obstacle avoiding robot.",
+      "imageUrl": "https://images.unsplash.com/photo-1667372525822-d226d23018dc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyb2JvdGljcyUyMHNjaGVtYXRpY3xlbnwwfHx8fDE3Njk5MDAwMDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "robotics schematic"
+    },
+    {
+      "id": "project-weather-station",
+      "description": "A home-made weather station displaying data on an LCD.",
+      "imageUrl": "https://images.unsplash.com/photo-1663669076097-5bb7d28c6548?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3ZWF0aGVyJTIwc3RhdGlvbnxlbnwwfHx8fDE3Njk4NDI4MzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "weather station"
+    },
+    {
+      "id": "schematic-weather-station",
+      "description": "Schematic for the weather station.",
+      "imageUrl": "https://picsum.photos/seed/schematic-weather/600/600",
+      "imageHint": "iot schematic"
+    },
+    {
+      "id": "project-wifi-led",
+      "description": "An LED being controlled over Wi-Fi.",
+      "imageUrl": "https://images.unsplash.com/photo-1666401565408-9b6b0741f0d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c21hcnQlMjBob21lfGVufDB8fHx8MTc2OTg4Mjc1NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "smart home"
+    },
+    {
+      "id": "schematic-wifi-led",
+      "description": "Schematic for the Wi-Fi controlled LED.",
+      "imageUrl": "https://picsum.photos/seed/schematic-wifi/600/600",
+      "imageHint": "esp8266 schematic"
+    }
+  ]
 }

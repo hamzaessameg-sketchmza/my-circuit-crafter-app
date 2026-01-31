@@ -52,8 +52,10 @@ export default function ProjectPage({ params }: ProjectPageProps) {
               <Badge
                 variant={project.difficulty === 'Advanced' ? 'destructive' : 'default'}
                 className={cn({
-                    'bg-accent text-accent-foreground hover:bg-accent/80 border-transparent': project.difficulty === 'Beginner',
-                })}
+                  'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-300 dark:border-green-800': project.difficulty === 'Beginner',
+                  'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/50 dark:text-blue-300 dark:border-blue-800': project.difficulty === 'Intermediate',
+                  'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-300 dark:border-red-800': project.difficulty === 'Advanced',
+              })}
               >
                 {project.difficulty}
               </Badge>
