@@ -6,8 +6,11 @@ export async function getAiSuggestions(input: SuggestProjectInput): Promise<Sugg
   try {
     const output = await suggestProject(input);
     return output;
-  } catch (error) {
-    console.error("Error calling AI suggestion flow:", error);
-    throw new Error("Failed to get AI suggestions.");
+  } catch (error: any) {
+    console.error("Error calling AI suggestion flow:", error.message);
+    return {
+      projectIdeas: [],
+      error: error.message || "Failed to get AI suggestions.",
+    };
   }
 }

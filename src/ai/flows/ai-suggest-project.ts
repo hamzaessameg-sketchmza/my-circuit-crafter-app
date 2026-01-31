@@ -29,6 +29,7 @@ const SuggestProjectOutputSchema = z.object({
         )
     )
     .describe('A list of novel project ideas that combine hardware and software, based on the selected components.'),
+  error: z.string().optional().describe('An error message if the suggestion failed.'),
 });
 export type SuggestProjectOutput = z.infer<typeof SuggestProjectOutputSchema>;
 

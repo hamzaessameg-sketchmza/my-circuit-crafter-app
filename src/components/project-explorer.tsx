@@ -79,17 +79,20 @@ export function ProjectExplorer() {
 
     try {
       const result = await getAiSuggestions({ components: componentNames });
+      if (result.error) {
+        throw new Error(result.error);
+      }
       if (result.projectIdeas) {
         setIdeas(result.projectIdeas);
       } else {
         throw new Error('Failed to get suggestions.');
       }
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("AI Suggestion Error:", error.message);
       toast({
         variant: 'destructive',
         title: 'An error occurred',
-        description: 'Could not fetch AI project suggestions. Please try again.',
+        description: error.message || 'Could not fetch AI project suggestions. Please try again.',
       });
     } finally {
       setIsLoading(false);
