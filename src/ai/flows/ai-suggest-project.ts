@@ -56,10 +56,14 @@ const suggestProjectFlow = ai.defineFlow(
     outputSchema: SuggestProjectOutputSchema,
   },
   async input => {
+    if (!process.env.GEMINI_API_KEY && !process.env.GOOGLE_API_KEY) {
+      throw new Error('Your Gemini API key is missing. Please add GEMINI_API_KEY to your .env file.');
+    }
+
     if (!input.components || input.components.length === 0) {
         return { projectIdeas: [] };
     }
     const {output} = await suggestProjectPrompt(input);
-    return output!;
+    return output || { projectIdeas: [] };
   }
 );
