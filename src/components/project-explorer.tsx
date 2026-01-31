@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import type { Sensor, Project } from '@/lib/types';
+import type { Sensor } from '@/lib/types';
 import {
   SidebarProvider,
   Sidebar,
@@ -14,12 +14,14 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ProjectList } from '@/components/project-list';
-import { AiSuggester } from '@/components/ai-suggester';
+import { getAiSuggestions } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
 import { iconMap } from '@/lib/icons';
 import { EASY_COMPONENTS, MEDIUM_COMPONENTS, HARD_COMPONENTS } from '@/lib/data';
-import { Search } from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
 
 interface ComponentPack {
     title: string;
@@ -32,14 +34,26 @@ const componentPacks: ComponentPack[] = [
     { title: 'Hard', components: HARD_COMPONENTS },
 ];
 
-interface ProjectExplorerProps {
-  sensors: Sensor[];
-  projects: Project[];
+interface ProjectIdea {
+    title: string;
+    description: string;
+    difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+    steps: string[];
+    code: string;
+    imageHint: string;
 }
 
-export function ProjectExplorer({ sensors, projects }: ProjectExplorerProps) {
+interface ProjectExplorerProps {
+  sensors: Sensor[];
+}
+
+export function ProjectExplorer({ sensors }: ProjectExplorerProps) {
   const [selectedComponents, setSelectedComponents] = useState<Set<string>>(new Set());
-  const [searchTerm, setSearchTerm] = useState('');
+  const [componentSearchTerm, setComponentSearchTerm] = useState('');
+  const [aiQuery, setAiQuery] = useState('');
+  const [projectIdeas, setProjectIdeas] = useState<ProjectIdea[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
 
   const handleComponentChange = (componentId: string, checked: boolean) => {
     setSelectedComponents(prev => {
@@ -52,41 +66,6 @@ export function ProjectExplorer({ sensors, projects }: ProjectExplorerProps) {
       return newSet;
     });
   };
-  
-  const filteredProjects = useMemo(() => {
-    let filtered = projects;
-
-    if (searchTerm) {
-      const lowercasedTerm = searchTerm.toLowerCase();
-      filtered = filtered.filter(p => 
-        p.title.toLowerCase().includes(lowercasedTerm) || 
-        p.description.toLowerCase().includes(lowercasedTerm)
-      );
-    }
-
-    if (selectedComponents.size > 0) {
-      filtered = filtered.filter(p => 
-        Array.from(selectedComponents).every(c => p.components.includes(c))
-      );
-    }
-
-    return filtered.sort((a, b) => {
-        const difficultyOrder = { 'Beginner': 1, 'Intermediate': 2, 'Advanced': 3 };
-        return difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty];
-    });
-  }, [searchTerm, selectedComponents, projects]);
-
-  const filteredComponentPacks = useMemo(() => {
-    if (!searchTerm) {
-      return componentPacks;
-    }
-    return componentPacks.map(pack => ({
-      ...pack,
-      components: pack.components.filter(component =>
-        component.name.toLowerCase().includes(searchTerm.toLowerCase())
-      ),
-    })).filter(pack => pack.components.length > 0);
-  }, [searchTerm]);
 
   const selectedSensorNames = useMemo(() => {
     return sensors
@@ -94,16 +73,70 @@ export function ProjectExplorer({ sensors, projects }: ProjectExplorerProps) {
         .map(c => c.name);
   }, [selectedComponents, sensors]);
 
+  const handleGenerateIdeas = async () => {
+    setIsLoading(true);
+    setProjectIdeas([]);
+    const combinedQuery = [...selectedSensorNames];
+    if (aiQuery) {
+        combinedQuery.push(aiQuery);
+    }
+
+    try {
+      const result = await getAiSuggestions({ components: combinedQuery });
+      if (result.error) {
+        throw new Error(result.error);
+      }
+      if (result.projectIdeas) {
+        const difficultyOrder = { 'Beginner': 1, 'Intermediate': 2, 'Advanced': 3 };
+        const sortedIdeas = result.projectIdeas.sort((a, b) => {
+            return difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty];
+        });
+        setProjectIdeas(sortedIdeas);
+      } else {
+        throw new Error('Failed to get suggestions.');
+      }
+    } catch (error: any) {
+      console.error("AI Suggestion Error:", error.message);
+      toast({
+        variant: 'destructive',
+        title: 'An error occurred',
+        description: error.message || 'Could not fetch AI project suggestions. Please try again.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const filteredComponentPacks = useMemo(() => {
+    if (!componentSearchTerm) {
+      return componentPacks;
+    }
+    return componentPacks.map(pack => ({
+      ...pack,
+      components: pack.components.filter(component =>
+        component.name.toLowerCase().includes(componentSearchTerm.toLowerCase())
+      ),
+    })).filter(pack => pack.components.length > 0);
+  }, [componentSearchTerm]);
 
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader>
-          <h2 className="text-xl font-bold px-2 pt-2">Components</h2>
+        <SidebarHeader className="px-2">
+            <h2 className="text-xl font-bold pt-2">Components</h2>
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                    placeholder="Search components..."
+                    className="pl-10 h-9"
+                    value={componentSearchTerm}
+                    onChange={e => setComponentSearchTerm(e.target.value)}
+                />
+            </div>
         </SidebarHeader>
         <SidebarContent>
-          <Accordion type="multiple" defaultValue={['Easy', 'Medium']} className="w-full">
-            {componentPacks.map(pack => (
+          <Accordion type="multiple" defaultValue={['Easy', 'Medium', 'Hard']} className="w-full">
+            {filteredComponentPacks.map(pack => (
               <AccordionItem value={pack.title} key={pack.title}>
                 <AccordionTrigger>{pack.title}</AccordionTrigger>
                 <AccordionContent>
@@ -136,24 +169,30 @@ export function ProjectExplorer({ sensors, projects }: ProjectExplorerProps) {
       <SidebarInset>
         <div className="p-4 sm:p-6 lg:p-8">
             <div className="mb-6 space-y-4">
-                <h1 className="text-3xl font-bold tracking-tight">Project Explorer</h1>
+                <h1 className="text-3xl font-bold tracking-tight">AI Project Generator</h1>
                 <p className="text-muted-foreground">
-                Filter projects by components on the left, or search by keyword. Use the AI Suggester to brainstorm new ideas!
+                Select components from the sidebar, add a custom query below (optional), and let our AI generate project ideas for you!
                 </p>
                 <div className="flex flex-col md:flex-row gap-4">
                     <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                        placeholder="Search projects by keyword..."
-                        className="pl-10"
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
+                            placeholder="Add a theme or specific component, e.g., 'home automation' or 'Raspberry Pi'..."
+                            className="pl-4"
+                            value={aiQuery}
+                            onChange={e => setAiQuery(e.target.value)}
                         />
                     </div>
-                    <AiSuggester selectedSensors={selectedSensorNames} />
+                    <Button 
+                        onClick={handleGenerateIdeas}
+                        disabled={isLoading || (selectedComponents.size === 0 && !aiQuery)}
+                        className="bg-accent hover:bg-accent/90 text-accent-foreground"
+                    >
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Generate Ideas
+                    </Button>
                 </div>
             </div>
-          <ProjectList projects={filteredProjects} />
+          <ProjectList ideas={projectIdeas} isLoading={isLoading} />
         </div>
       </SidebarInset>
     </SidebarProvider>

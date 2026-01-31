@@ -25,6 +25,7 @@ const SuggestProjectOutputSchema = z.object({
       z.object({
         title: z.string().describe('A creative and descriptive title for the project idea.'),
         description: z.string().describe('A one-to-two sentence summary of the project.'),
+        difficulty: z.enum(['Beginner', 'Intermediate', 'Advanced']).describe('The difficulty level of the project (Beginner, Intermediate, or Advanced).'),
         steps: z.array(z.string()).describe('A list of high-level steps to build the project.'),
         code: z.string().describe('A simple, illustrative code snippet for the project, preferably for Arduino (C++).'),
         imageHint: z.string().describe('A one or two-word hint for a relevant stock photo (e.g., "robot arm", "weather station").')
@@ -47,7 +48,7 @@ const suggestProjectPrompt = ai.definePrompt({
 The user has provided a list of electronic components or a search query.
 Your task is to generate a list of 3 diverse and creative project ideas.
 Include a mix of both hardware-focused (electronic) and software-focused ideas where applicable.
-For each idea, provide a title, a short description, a list of high-level steps, a simple Arduino C++ code snippet, and a one or two-word hint for a relevant stock photo.
+For each idea, provide a title, a short description, its difficulty level (Beginner, Intermediate, or Advanced), a list of high-level steps, a simple Arduino C++ code snippet, and a one or two-word hint for a relevant stock photo.
 
 The user is interested in: {{components}}`,
 });
