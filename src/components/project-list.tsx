@@ -1,10 +1,13 @@
 "use client";
 
 import Image from 'next/image';
-import { Sparkles, Lightbulb, Code2, ListOrdered, Image as ImageIcon } from 'lucide-react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Card, CardContent } from './ui/card';
+import { Lightbulb, Code2, ListOrdered, Image as ImageIcon } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Badge } from './ui/badge';
+import { cn } from '@/lib/utils';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from './ui/skeleton';
 
 interface ProjectIdea {
   title: string;
@@ -23,10 +26,19 @@ interface ProjectListProps {
 export function ProjectList({ ideas, isLoading }: ProjectListProps) {
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center text-center py-20 rounded-lg border-2 border-dashed bg-card h-full">
-        <Sparkles className="w-16 h-16 text-muted-foreground animate-pulse" />
-        <h3 className="text-xl font-semibold mt-4">Generating Ideas...</h3>
-        <p className="text-muted-foreground mt-2">The AI is crafting some project recipes for you.</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+        {[...Array(3)].map((_, i) => (
+            <Card key={i} className="flex flex-col">
+                <CardHeader>
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-1/4" />
+                </CardHeader>
+                <CardContent className="flex-grow">
+                    <Skeleton className="h-10 w-full mb-4" />
+                    <Skeleton className="aspect-video w-full" />
+                </CardContent>
+            </Card>
+        ))}
       </div>
     );
   }
@@ -36,13 +48,13 @@ export function ProjectList({ ideas, isLoading }: ProjectListProps) {
       <div className="flex flex-col items-center justify-center text-center py-20 rounded-lg border-2 border-dashed bg-card">
         <Lightbulb className="w-16 h-16 text-muted-foreground mb-4" />
         <h3 className="text-xl font-semibold">Welcome to CircuitCrafter</h3>
-        <p className="text-muted-foreground mt-2">Select components from the sidebar, enter a query, and click "Generate Ideas" to start.</p>
+        <p className="text-muted-foreground mt-2 max-w-md mx-auto">Select components from the sidebar, add your own, or type a project theme. Then click "Generate Ideas" to start your creative journey.</p>
       </div>
     );
   }
 
   return (
-    <Accordion type="single" collapsible className="w-full">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
     {ideas.map((idea, index) => {
         const placeholder = PlaceHolderImages.find(img =>
           img.imageHint.split(' ').some(hint => idea.imageHint.toLowerCase().includes(hint))
@@ -50,52 +62,58 @@ export function ProjectList({ ideas, isLoading }: ProjectListProps) {
         const imageUrl = placeholder ? placeholder.imageUrl : `https://picsum.photos/seed/${idea.imageHint.replace(/\s+/g, '-')}/600/400`;
 
         return (
-            <AccordionItem value={`item-${index}`} key={index}>
-            <AccordionTrigger className="text-left text-lg">
-                <div className="flex justify-between w-full pr-4">
-                    <span>{idea.title}</span>
-                    <span className="text-sm font-medium text-muted-foreground">{idea.difficulty}</span>
-                </div>
-            </AccordionTrigger>
-            <AccordionContent>
-                <p className="mb-6 text-muted-foreground">{idea.description}</p>
-                
-                <div className="space-y-6">
-                    <div>
-                        <h4 className="font-semibold mb-2 text-foreground flex items-center gap-2 text-md"><ImageIcon className="w-4 h-4" /> Project Image</h4>
-                        <Card>
-                            <CardContent className="p-2">
-                                <div className="relative aspect-video w-full overflow-hidden rounded-md">
-                                    <Image
-                                        src={imageUrl}
-                                        alt={idea.title}
-                                        fill
-                                        className="object-cover"
-                                        data-ai-hint={idea.imageHint}
-                                    />
-                                </div>
-                            </CardContent>
-                        </Card>
+            <Card key={index} className="overflow-hidden flex flex-col">
+                <CardHeader>
+                    <div className="flex justify-between items-start gap-4">
+                        <CardTitle className="text-xl">{idea.title}</CardTitle>
+                        <Badge
+                        variant={idea.difficulty === 'Advanced' ? 'destructive' : 'default'}
+                        className={cn('shrink-0', {
+                            'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-300 dark:border-green-800': idea.difficulty === 'Beginner',
+                            'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/50 dark:text-blue-300 dark:border-blue-800': idea.difficulty === 'Intermediate',
+                            'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-300 dark:border-red-800': idea.difficulty === 'Advanced',
+                        })}
+                        >
+                        {idea.difficulty}
+                        </Badge>
                     </div>
-                    <div>
-                        <h4 className="font-semibold mb-2 text-foreground flex items-center gap-2 text-md"><ListOrdered className="w-4 h-4" /> High-Level Steps:</h4>
-                        <ol className="list-decimal list-inside space-y-2 text-muted-foreground bg-card p-4 rounded-md border">
-                            {idea.steps.map((step, stepIndex) => (
-                                <li key={stepIndex} className="pl-2">{step}</li>
-                            ))}
-                        </ol>
-                    </div>
-                    <div>
-                        <h4 className="font-semibold mb-2 text-foreground flex items-center gap-2 text-md"><Code2 className="w-4 h-4" /> Example Code (Arduino)</h4>
-                        <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-code border">
-                            <code>{idea.code.trim()}</code>
-                        </pre>
-                    </div>
-                </div>
-            </AccordionContent>
-            </AccordionItem>
+                    <CardDescription className="pt-2">{idea.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow flex flex-col -mt-2">
+                    <Tabs defaultValue="image" className="w-full flex-grow flex flex-col">
+                        <TabsList className="grid w-full grid-cols-3">
+                            <TabsTrigger value="image" className="gap-1"><ImageIcon className="w-4 h-4"/>Image</TabsTrigger>
+                            <TabsTrigger value="steps" className="gap-1"><ListOrdered className="w-4 h-4"/>Steps</TabsTrigger>
+                            <TabsTrigger value="code" className="gap-1"><Code2 className="w-4 h-4"/>Code</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="image" className="flex-grow mt-4 rounded-md overflow-hidden border">
+                            <div className="relative aspect-video w-full">
+                                <Image
+                                    src={imageUrl}
+                                    alt={idea.title}
+                                    fill
+                                    className="object-cover"
+                                    data-ai-hint={idea.imageHint}
+                                />
+                            </div>
+                        </TabsContent>
+                        <TabsContent value="steps" className="flex-grow mt-4 text-sm">
+                            <ol className="list-decimal list-inside space-y-2 text-muted-foreground bg-card p-4 rounded-md border h-full">
+                                {idea.steps.map((step, stepIndex) => (
+                                    <li key={stepIndex} className="pl-2">{step}</li>
+                                ))}
+                            </ol>
+                        </TabsContent>
+                        <TabsContent value="code" className="flex-grow mt-4 text-sm">
+                            <pre className="bg-muted p-4 rounded-md overflow-x-auto font-code border h-full text-xs leading-relaxed">
+                                <code>{idea.code.trim()}</code>
+                            </pre>
+                        </TabsContent>
+                    </Tabs>
+                </CardContent>
+            </Card>
         );
     })}
-    </Accordion>
+    </div>
   );
 }

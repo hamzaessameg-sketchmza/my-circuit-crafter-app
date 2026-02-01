@@ -180,27 +180,19 @@ export function ProjectExplorer({ sensors }: ProjectExplorerProps) {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <div className="p-4 sm:p-6 lg:p-8">
-            <div className="mb-6 space-y-4">
-                <h1 className="text-3xl font-bold tracking-tight">AI Project Generator</h1>
-                <p className="text-muted-foreground">
-                Select components from the sidebar, or add your own below (press Enter to add). You can also include a project theme. Then let our AI generate project ideas for you!
+        <div className="p-4 sm:p-6 lg:p-8 space-y-8">
+            <div className="space-y-4">
+                <h1 className="text-4xl font-bold tracking-tight">AI Project Generator</h1>
+                <p className="text-muted-foreground text-lg">
+                    Build your next electronics project. Select components, add a custom theme, and let AI generate your next idea.
                 </p>
                 
-                <div className="space-y-4">
-                    <div className="flex flex-wrap gap-2">
-                        {customComponents.map((component, index) => (
-                            <Badge key={index} variant="secondary" className="pl-3 pr-1 py-1 text-sm bg-secondary/80">
-                                {component}
-                                <button onClick={() => handleRemoveCustomComponent(component)} className="ml-2 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2">
-                                    <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-                                </button>
-                            </Badge>
-                        ))}
-                    </div>
+                <div className="p-6 border rounded-lg bg-card space-y-4">
+                    <Label htmlFor="custom-components" className="font-semibold">Add components or a project theme</Label>
                     <div className="flex flex-col md:flex-row gap-4">
                         <div className="relative flex-1">
                             <Input
+                                id="custom-components"
                                 placeholder="Type a component or theme (e.g., Raspberry Pi, home security) and press Enter..."
                                 className="pl-4"
                                 value={inputValue}
@@ -211,11 +203,21 @@ export function ProjectExplorer({ sensors }: ProjectExplorerProps) {
                         <Button 
                             onClick={handleGenerateIdeas}
                             disabled={isLoading || (selectedComponents.size === 0 && customComponents.length === 0)}
-                            className="bg-accent hover:bg-accent/90 text-accent-foreground"
+                            className="bg-accent hover:bg-accent/90 text-accent-foreground text-base px-6"
                         >
-                            <Sparkles className="mr-2 h-4 w-4" />
+                            <Sparkles className="mr-2 h-5 w-5" />
                             Generate Ideas
                         </Button>
+                    </div>
+                     <div className="flex flex-wrap gap-2 pt-2">
+                        {customComponents.map((component, index) => (
+                            <Badge key={index} variant="secondary" className="pl-3 pr-1 py-1 text-sm bg-secondary/80">
+                                {component}
+                                <button onClick={() => handleRemoveCustomComponent(component)} className="ml-2 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2">
+                                    <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                                </button>
+                            </Badge>
+                        ))}
                     </div>
                 </div>
             </div>
