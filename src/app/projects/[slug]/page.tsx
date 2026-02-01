@@ -44,10 +44,10 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 container max-w-5xl mx-auto py-8 px-4">
+      <main className="flex-1 container max-w-7xl mx-auto py-8 px-4">
         <div className="space-y-8">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight mb-2">{project.title}</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">{project.title}</h1>
             <div className="flex items-center gap-4 flex-wrap">
               <Badge
                 variant={project.difficulty === 'Advanced' ? 'destructive' : 'default'}
@@ -80,7 +80,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
             <div className="md:col-span-2 space-y-8">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-xl"><ListOrdered />Instructions</CardTitle>
+                        <CardTitle className="flex items-center gap-2 text-lg md:text-xl"><ListOrdered />Instructions</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <ol className="list-decimal list-inside space-y-4">
@@ -91,7 +91,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-xl"><Code2 />Code</CardTitle>
+                        <CardTitle className="flex items-center gap-2 text-lg md:text-xl"><Code2 />Code</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-code">
@@ -104,7 +104,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
             <div className="space-y-8 md:col-span-1">
                 <Card className="sticky top-20">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-xl"><Wrench />Components</CardTitle>
+                        <CardTitle className="flex items-center gap-2 text-lg md:text-xl"><Wrench />Components</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {components.map(component => {
@@ -125,7 +125,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
                 {schematicImage && (
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-xl">
+                            <CardTitle className="flex items-center gap-2 text-lg md:text-xl">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-git-branch-plus"><path d="M6 3v12"/><path d="M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M15 6a9 9 0 0 0-9 9"/></svg>
                                 Schematic
                             </CardTitle>

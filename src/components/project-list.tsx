@@ -65,7 +65,7 @@ export function ProjectList({ ideas, isLoading }: ProjectListProps) {
             <Card key={index} className="overflow-hidden flex flex-col">
                 <CardHeader>
                     <div className="flex justify-between items-start gap-4">
-                        <CardTitle className="text-xl">{idea.title}</CardTitle>
+                        <CardTitle className="text-lg md:text-xl">{idea.title}</CardTitle>
                         <Badge
                         variant={idea.difficulty === 'Advanced' ? 'destructive' : 'default'}
                         className={cn('shrink-0', {
@@ -105,7 +105,7 @@ export function ProjectList({ ideas, isLoading }: ProjectListProps) {
                             </ol>
                         </TabsContent>
                         <TabsContent value="code" className="flex-grow mt-4 text-sm">
-                            <pre className="bg-muted p-4 rounded-md overflow-x-auto font-code border h-full text-xs leading-relaxed">
+                            <pre className="bg-muted p-4 rounded-md overflow-x-auto font-code border h-full text-sm leading-relaxed">
                                 <code>{idea.code.trim()}</code>
                             </pre>
                         </TabsContent>
