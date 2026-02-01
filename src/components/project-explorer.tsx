@@ -15,13 +15,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ProjectList } from '@/components/project-list';
 import { getAiSuggestions } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { iconMap } from '@/lib/icons';
 import { EASY_COMPONENTS, MEDIUM_COMPONENTS, HARD_COMPONENTS } from '@/lib/data';
-import { Search, Sparkles } from 'lucide-react';
+import { Search, Sparkles, X } from 'lucide-react';
 
 interface ComponentPack {
     title: string;
@@ -50,7 +51,8 @@ interface ProjectExplorerProps {
 export function ProjectExplorer({ sensors }: ProjectExplorerProps) {
   const [selectedComponents, setSelectedComponents] = useState<Set<string>>(new Set());
   const [componentSearchTerm, setComponentSearchTerm] = useState('');
-  const [aiQuery, setAiQuery] = useState('');
+  const [customComponents, setCustomComponents] = useState<string[]>([]);
+  const [inputValue, setInputValue] = useState('');
   const [projectIdeas, setProjectIdeas] = useState<ProjectIdea[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -73,13 +75,24 @@ export function ProjectExplorer({ sensors }: ProjectExplorerProps) {
         .map(c => c.name);
   }, [selectedComponents, sensors]);
 
+  const handleCustomComponentKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && inputValue.trim()) {
+      e.preventDefault();
+      if (!customComponents.includes(inputValue.trim())) {
+        setCustomComponents(prev => [...prev, inputValue.trim()]);
+      }
+      setInputValue('');
+    }
+  };
+
+  const handleRemoveCustomComponent = (componentToRemove: string) => {
+    setCustomComponents(prev => prev.filter(c => c !== componentToRemove));
+  };
+
   const handleGenerateIdeas = async () => {
     setIsLoading(true);
     setProjectIdeas([]);
-    const combinedQuery = [...selectedSensorNames];
-    if (aiQuery) {
-        combinedQuery.push(aiQuery);
-    }
+    const combinedQuery = [...selectedSensorNames, ...customComponents];
 
     try {
       const result = await getAiSuggestions({ components: combinedQuery });
@@ -171,25 +184,39 @@ export function ProjectExplorer({ sensors }: ProjectExplorerProps) {
             <div className="mb-6 space-y-4">
                 <h1 className="text-3xl font-bold tracking-tight">AI Project Generator</h1>
                 <p className="text-muted-foreground">
-                Select components from the sidebar, or type components you don't see in the list below. You can also add a project theme. Then let our AI generate project ideas for you!
+                Select components from the sidebar, or add your own below (press Enter to add). You can also include a project theme. Then let our AI generate project ideas for you!
                 </p>
-                <div className="flex flex-col md:flex-row gap-4">
-                    <div className="relative flex-1">
-                        <Input
-                            placeholder="e.g., Raspberry Pi, camera module, or a theme like 'home security'..."
-                            className="pl-4"
-                            value={aiQuery}
-                            onChange={e => setAiQuery(e.target.value)}
-                        />
+                
+                <div className="space-y-4">
+                    <div className="flex flex-wrap gap-2">
+                        {customComponents.map((component, index) => (
+                            <Badge key={index} variant="secondary" className="pl-3 pr-1 py-1 text-sm bg-secondary/80">
+                                {component}
+                                <button onClick={() => handleRemoveCustomComponent(component)} className="ml-2 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2">
+                                    <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                                </button>
+                            </Badge>
+                        ))}
                     </div>
-                    <Button 
-                        onClick={handleGenerateIdeas}
-                        disabled={isLoading || (selectedComponents.size === 0 && !aiQuery)}
-                        className="bg-accent hover:bg-accent/90 text-accent-foreground"
-                    >
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        Generate Ideas
-                    </Button>
+                    <div className="flex flex-col md:flex-row gap-4">
+                        <div className="relative flex-1">
+                            <Input
+                                placeholder="Type a component or theme (e.g., Raspberry Pi, home security) and press Enter..."
+                                className="pl-4"
+                                value={inputValue}
+                                onChange={e => setInputValue(e.target.value)}
+                                onKeyDown={handleCustomComponentKeyDown}
+                            />
+                        </div>
+                        <Button 
+                            onClick={handleGenerateIdeas}
+                            disabled={isLoading || (selectedComponents.size === 0 && customComponents.length === 0)}
+                            className="bg-accent hover:bg-accent/90 text-accent-foreground"
+                        >
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            Generate Ideas
+                        </Button>
+                    </div>
                 </div>
             </div>
           <ProjectList ideas={projectIdeas} isLoading={isLoading} />

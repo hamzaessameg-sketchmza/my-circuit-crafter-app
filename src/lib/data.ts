@@ -32,6 +32,18 @@ export const ALL_COMPONENTS: Sensor[] = [
     description: 'A variable resistor to control input levels.',
     icon: 'SlidersHorizontal',
   },
+  {
+    id: 'push-button',
+    name: 'Push Button',
+    description: 'A simple switch to trigger an action.',
+    icon: 'MousePointerClick',
+  },
+  {
+    id: 'rgb-led',
+    name: 'RGB LED',
+    description: 'A multi-color light-emitting diode.',
+    icon: 'Lightbulb',
+  },
   // Medium
   {
     id: 'dht11',
@@ -93,6 +105,12 @@ export const ALL_COMPONENTS: Sensor[] = [
     description: 'Detects ambient sound levels.',
     icon: 'Mic2',
   },
+  {
+    id: 'flame-sensor',
+    name: 'Flame Sensor',
+    description: 'Detects the presence of fire or flame.',
+    icon: 'Flame',
+  },
   // Hard
   {
     id: 'ir-sensor',
@@ -132,8 +150,8 @@ export const ALL_COMPONENTS: Sensor[] = [
   },
 ];
 
-export const EASY_COMPONENTS: Sensor[] = ALL_COMPONENTS.filter(c => ['arduino-uno', 'led', 'buzzer', 'ldr', 'potentiometer'].includes(c.id));
-export const MEDIUM_COMPONENTS: Sensor[] = ALL_COMPONENTS.filter(c => ['dht11', 'ultrasonic-sensor', 'pir-sensor', 'servo-motor', 'lcd-display', 'joystick-module', 'rfid-reader', 'relay-module', 'keypad', 'sound-sensor'].includes(c.id));
+export const EASY_COMPONENTS: Sensor[] = ALL_COMPONENTS.filter(c => ['arduino-uno', 'led', 'buzzer', 'ldr', 'potentiometer', 'push-button', 'rgb-led'].includes(c.id));
+export const MEDIUM_COMPONENTS: Sensor[] = ALL_COMPONENTS.filter(c => ['dht11', 'ultrasonic-sensor', 'pir-sensor', 'servo-motor', 'lcd-display', 'joystick-module', 'rfid-reader', 'relay-module', 'keypad', 'sound-sensor', 'flame-sensor'].includes(c.id));
 export const HARD_COMPONENTS: Sensor[] = ALL_COMPONENTS.filter(c => ['ir-sensor', 'esp8266', 'mq2-gas-sensor', 'gps-module', 'soil-moisture-sensor', 'nfc-reader'].includes(c.id));
 
 export const SENSORS: Sensor[] = ALL_COMPONENTS;
