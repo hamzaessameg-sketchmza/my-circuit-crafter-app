@@ -10,6 +10,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarInset,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -183,7 +184,12 @@ export function ProjectExplorer({ sensors }: ProjectExplorerProps) {
         <div className="p-4 sm:p-6 lg:p-8">
             <div className="max-w-7xl mx-auto space-y-8">
                 <div className="space-y-4">
-                    <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">AI Project Generator</h1>
+                    <div className="flex items-center justify-between">
+                        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">AI Project Generator</h1>
+                        <div className="md:hidden">
+                            <SidebarTrigger />
+                        </div>
+                    </div>
                     <p className="text-muted-foreground text-lg">
                         Build your next electronics project. Select components, add a custom theme, and let AI generate your next idea.
                     </p>
