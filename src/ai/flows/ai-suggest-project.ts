@@ -24,10 +24,10 @@ const SuggestProjectOutputSchema = z.object({
     .array(
       z.object({
         title: z.string().describe('A creative and descriptive title for the project idea.'),
-        description: z.string().describe('A one-to-two sentence summary of the project.'),
+        description: z.string().describe("A detailed paragraph explaining the project's purpose, how it works, and its potential applications."),
         difficulty: z.enum(['Beginner', 'Intermediate', 'Advanced']).describe('The difficulty level of the project (Beginner, Intermediate, or Advanced).'),
-        steps: z.array(z.string()).describe('A list of high-level steps to build the project.'),
-        code: z.string().describe('A simple, illustrative code snippet for the project, preferably for Arduino (C++).'),
+        steps: z.array(z.string()).describe('A list of 6-8 detailed, easy-to-follow steps to build the project.'),
+        code: z.string().describe('A complete, well-formatted Arduino C++ code snippet with comments. The code must not be a single line.'),
         imageHint: z.string().describe('A one or two-word hint for a relevant stock photo (e.g., "robot arm", "weather station").')
       })
     )
@@ -47,15 +47,16 @@ const suggestProjectPrompt = ai.definePrompt({
   prompt: `You are an expert in both electronics and software development, acting as a creative assistant for hobbyists.
 The user has provided a list of electronic components or a general project theme.
 Your task is to generate exactly 5 diverse and creative project ideas that use some or all of the provided components.
-For each idea, you must provide:
-1. A short, creative title.
-2. A one or two-sentence description explaining the project's purpose.
-3. A difficulty rating: 'Beginner', 'Intermediate', or 'Advanced'.
-4. A list of 4-6 high-level steps to build the project.
-5. A simple but functional and illustrative code snippet for the project, written for Arduino in C++. The code should be well-formed and ready to use.
-6. A unique one or two-word 'imageHint' for finding a relevant stock photo (e.g., "robot arm", "weather station").
 
-Ensure the generated projects are well-explained and the code is correct.
+For each idea, you MUST provide the following in detail:
+1.  **title**: A short, creative, and descriptive title.
+2.  **description**: A detailed paragraph explaining the project's purpose, how it works, and its potential applications. Make it engaging for a hobbyist.
+3.  **difficulty**: A difficulty rating: 'Beginner', 'Intermediate', or 'Advanced'.
+4.  **steps**: A list of 6-8 detailed, easy-to-follow steps to build the project. Explain each step clearly.
+5.  **code**: A functional and illustrative code snippet for the project, written for Arduino in C++. The code must be complete, well-formatted with proper indentation, and include comments to explain each logical part. DO NOT write the code on a single line or as a block of unformatted text.
+6.  **imageHint**: A unique one or two-word 'imageHint' for finding a relevant stock photo (e.g., "robot arm", "weather station").
+
+Ensure the generated projects are well-explained and the code is correct and properly formatted.
 
 The user is interested in: {{components}}`,
 });

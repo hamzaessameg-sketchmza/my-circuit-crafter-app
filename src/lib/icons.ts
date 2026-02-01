@@ -1,4 +1,4 @@
-import { Cpu, RadioTower, Thermometer, Waves, Monitor, Lightbulb, Move, Sun, Cog, Bell, Target, Radio, SlidersHorizontal, Gamepad2, CreditCard, Wind, MapPin, Power, Wifi, type LucideIcon, Grid3x3, Mic2, Droplets, Nfc, MousePointerClick, Flame } from 'lucide-react';
+import { Cpu, RadioTower, Thermometer, Waves, Monitor, Lightbulb, Move, Sun, Cog, Bell, Target, Radio, SlidersHorizontal, Gamepad2, CreditCard, Wind, MapPin, Power, Wifi, type LucideIcon, Grid3x3, Mic2, Droplets, Nfc, MousePointerClick, Flame, Fan, Minimize2, Clock, Ruler, Bluetooth, Fingerprint, Camera } from 'lucide-react';
 
 export const iconMap: Record<string, LucideIcon> = {
   Cpu,
@@ -26,4 +26,11 @@ export const iconMap: Record<string, LucideIcon> = {
   Nfc,
   MousePointerClick,
   Flame,
+  Fan,
+  Minimize2,
+  Clock,
+  Ruler,
+  Bluetooth,
+  Fingerprint,
+  Camera,
 };
