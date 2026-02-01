@@ -46,9 +46,9 @@ const suggestProjectPrompt = ai.definePrompt({
   output: {schema: SuggestProjectOutputSchema},
   prompt: `You are an expert in both electronics and software development, acting as a creative assistant for hobbyists.
 The user has provided a list of electronic components or a search query.
-Your task is to generate a list of 3 diverse and creative project ideas.
+Your task is to generate a list of 5 diverse and creative project ideas.
 Include a mix of both hardware-focused (electronic) and software-focused ideas where applicable.
-For each idea, provide a title, a short description, its difficulty level (Beginner, Intermediate, or Advanced), a list of high-level steps, a simple Arduino C++ code snippet, and a one or two-word hint for a relevant stock photo.
+For each idea, provide a title, a short description, its difficulty level (Beginner, Intermediate, or Advanced), a list of high-level steps, a simple Arduino C++ code snippet, and a one or two-word hint for a relevant stock photo. Ensure the imageHint for each project is unique and descriptive to provide a variety of images.
 
 The user is interested in: {{components}}`,
 });
