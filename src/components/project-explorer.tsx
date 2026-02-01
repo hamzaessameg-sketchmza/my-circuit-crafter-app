@@ -171,12 +171,12 @@ export function ProjectExplorer({ sensors }: ProjectExplorerProps) {
             <div className="mb-6 space-y-4">
                 <h1 className="text-3xl font-bold tracking-tight">AI Project Generator</h1>
                 <p className="text-muted-foreground">
-                Select components from the sidebar, add a custom query below (optional), and let our AI generate project ideas for you!
+                Select components from the sidebar, or type components you don't see in the list below. You can also add a project theme. Then let our AI generate project ideas for you!
                 </p>
                 <div className="flex flex-col md:flex-row gap-4">
                     <div className="relative flex-1">
                         <Input
-                            placeholder="Add a theme or specific component, e.g., 'home automation' or 'Raspberry Pi'..."
+                            placeholder="e.g., Raspberry Pi, camera module, or a theme like 'home security'..."
                             className="pl-4"
                             value={aiQuery}
                             onChange={e => setAiQuery(e.target.value)}
